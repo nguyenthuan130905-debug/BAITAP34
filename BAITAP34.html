@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách sản phẩm - Tìm kiếm</title>
+    <style>
+        /* Reset và thiết lập cơ bản */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        /* Thanh tìm kiếm */
+        .search-box {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        #searchInput {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #searchInput:focus {
+            border-color: #3498db;
+        }
+
+        /* CSS Grid cho danh sách sản phẩm Responsive */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        /* Thẻ sản phẩm */
+        .product-card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.12);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background-color: #eaeaea;
+        }
+
+        .product-info {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: space-between;
+        }
+
+        .product-category {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        /* Thông báo lỗi khi không tìm thấy */
+        .error-message {
+            text-align: center;
+            color: #e74c3c;
+            background-color: #fdecea;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            display: none; /* Mặc định ẩn */
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Cửa Hàng Công Nghệ</h1>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Nhập tên sản phẩm cần tìm (VD: iPhone, Laptop...)">
+            </div>
+        </header>
+
+        <!-- Khu vực hiển thị thông báo lỗi -->
+        <div id="errorMessage" class="error-message"></div>
+
+        <!-- Khu vực hiển thị danh sách sản phẩm -->
+        <main id="productList" class="product-grid"></main>
+    </div>
+
+    <script>
+        // 1. Dữ liệu mảng sản phẩm (6 sản phẩm)
+        const products = [
+            {
+                id: 1,
+                name: "iPhone 15 Pro Max",
+                category: "Điện thoại",
+                price: "29.990.000 ₫",
+                image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 2,
+                name: "MacBook Air M2 2022",
+                category: "Laptop",
+                price: "24.500.000 ₫",
+                image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 3,
+                name: "Samsung Galaxy S24 Ultra",
+                category: "Điện thoại",
+                price: "27.990.000 ₫",
+                image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 4,
+                name: "Tai nghe Sony WH-1000XM5",
+                category: "Âm thanh",
+                price: "6.490.000 ₫",
+                image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 5,
+                name: "Bàn phím cơ Keychron K2",
+                category: "Phụ kiện",
+                price: "1.850.000 ₫",
+                image: "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 6,
+                name: "iPad Pro M2 11 inch",
+                category: "Máy tính bảng",
+                price: "20.190.000 ₫",
+                image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=500&q=80"
+            }
+        ];
+
+        // Lấy các phần tử DOM
+        const productListEl = document.getElementById('productList');
+        const searchInputEl = document.getElementById('searchInput');
+        const errorMessageEl = document.getElementById('errorMessage');
+
+        // 2. Hàm hiển thị danh sách sản phẩm ra giao diện (An toàn chống XSS)
+        function renderProducts(productArray) {
+            // Xóa nội dung cũ
+            productListEl.innerHTML = '';
+
+            // Kiểm tra mảng rỗng để bật/tắt thông báo lỗi
+            if (productArray.length === 0) {
+                errorMessageEl.style.display = 'block';
+                // Sử dụng textContent để tránh XSS khi hiển thị lại từ khóa người dùng nhập
+                errorMessageEl.textContent = `Không tìm thấy sản phẩm nào khớp với từ khóa "${searchInputEl.value.trim()}".`;
+                return;
+            } else {
+                errorMessageEl.style.display = 'none';
+            }
+
+            // Sử dụng DocumentFragment để tối ưu hiệu năng render DOM
+            const fragment = document.createDocumentFragment();
+
+            productArray.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+
+                const img = document.createElement('img');
+                img.className = 'product-img';
+                img.src = product.image;
+                img.alt = product.name;
+
+                const info = document.createElement('div');
+                info.className = 'product-info';
+
+                const category = document.createElement('span');
+                category.className = 'product-category';
+                category.textContent = product.category;
+
+                const name = document.createElement('h3');
+                name.className = 'product-name';
+                name.textContent = product.name;
+
+                const price = document.createElement('p');
+                price.className = 'product-price';
+                price.textContent = product.price;
+
+                info.appendChild(category);
+                info.appendChild(name);
+                info.appendChild(price);
+
+                card.appendChild(img);
+                card.appendChild(info);
+                fragment.appendChild(card);
+            });
+
+            productListEl.appendChild(fragment);
+        }
+
+        // 3. Hàm xử lý tìm kiếm
+        function handleSearch() {
+            // Chuẩn hóa input: xóa khoảng trắng thừa hai đầu và chuyển về chữ thường
+            const rawInput = searchInputEl.value;
+            const keyword = rawInput.trim().toLowerCase();
+
+            // Lọc sản phẩm
+            const filteredProducts = products.filter(product => 
+                product.name.toLowerCase().includes(keyword)
+            );
+
+            renderProducts(filteredProducts);
+        }
+
+        // 4. Kỹ thuật Debounce tối ưu hiệu năng khi gõ phím
+        function debounce(func, delay) {
+            let timeoutId;
+            return function (...args) {
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => {
+                    func.apply(this, args);
+                }, delay);
+            };
+        }
+
+        // Lắng nghe sự kiện nhập liệu với độ trễ 300ms
+        searchInputEl.addEventListener('input', debounce(handleSearch, 300));
+
+        // Hiển thị toàn bộ sản phẩm khi tải trang lần đầu
+        renderProducts(products);
+    </script>
+</body>
+</html>
